@@ -1,0 +1,25 @@
+:root{--green:#14532d;--green2:#1b7a43;--leaf:#2fa84f;--gold:#c9a227;--bg:#f4f8f3;--card:#fff;--ink:#17301f;--mut:#5c7263}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:18px 5vw}
+header .brand{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800}
+header .tag{opacity:.9;margin-top:4px}nav{margin-top:14px;display:flex;gap:16px;flex-wrap:wrap}
+nav a{color:#dff5e3;text-decoration:none;font-weight:600}nav a:hover{text-decoration:underline}
+main{max-width:1100px;margin:0 auto;padding:28px 5vw 60px}
+.hero{background:linear-gradient(120deg,#e7f6e9,#fff);border:1px solid #cfe6d2;border-radius:18px;padding:28px}
+h1{margin:.2em 0}h2{color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:20px 0}
+.card{background:var(--card);border:1px solid #dbe9dd;border-radius:14px;padding:16px;text-align:center}
+.card b{font-size:28px;color:var(--green);display:block}.card span{color:var(--mut);font-size:13px}
+input,select,textarea{padding:11px;border:1px solid #bcd4c0;border-radius:10px;width:100%;font:inherit}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:18px 0}
+@media(max-width:700px){.controls{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:11px;text-align:left;border-bottom:1px solid #e3efe4}th{background:var(--green);color:#fff}
+.btn{display:inline-block;background:var(--green2);color:#fff;padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700;border:0;cursor:pointer}
+.btn.gold{background:var(--gold);color:#241d00}.badge-demo{background:#fff3cd;border:1px solid #e6c65c;padding:2px 8px;border-radius:99px;font-size:12px}
+.notice{background:#fff8e1;border:1px solid #ecd27a;border-radius:12px;padding:14px;margin:16px 0}
+footer{background:var(--green);color:#dff5e3;padding:24px 5vw;font-size:14px}
+code,pre{background:#eef5ee;border-radius:8px}pre{padding:14px;overflow:auto}
+.profile-head{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--leaf),var(--green));color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;border:4px solid var(--gold)}
+nav a{font-size:14px}.controls button{align-self:stretch}footer a{color:#cdeeda}h3{color:var(--green)}li{margin:6px 0}
