@@ -1,8 +1,8 @@
 // Nature Link Scholars v3 — advanced search (name/institution/country/field/subfield/citations/h-index/score/rank, lifetime & 5-year), filters & sorting — data-driven pages from data/*.json (embedded fallback for file://)
 const EMBEDDED_SCHOLARS=[{"id":"NL-2026-0001","slug":"kishwar-ali","name":"Kishwar Ali","institution":"University of Doha for Science and Technology","country":"QA","countryName":"Qatar","field":"Ecology and Vegetation Dynamics","window":"2021-2025","citations":906,"nonSelfCitations":688,"works":56,"hIndex":18,"dIndex":6,"selfCitationRate":24.1,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"demo":false,"certificateId":"NL2026-0001-KA","leadership":{"singleAuthor":0,"firstAuthor":8,"lastAuthor":9,"corresponding":24,"coAuthorOnly":39},"lifetime":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":24.1},"fiveYear":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":33.3}}];
-async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261229-9');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
+async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261229-10');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
 const TIERS=[0.1,0.5,1,2,5,10,25,50];
-const tierLabel=p=>{if(p==null||!isFinite(p))return'';const th=TIERS.find(x=>p<=x);return th?`Top ${th}%`:'Cohort member'};
+const tierLabel=p=>{if(p==null||!isFinite(p))return'';const th=TIERS.find(x=>p<=x+1e-9);return th?`Top ${th}%`:'Cohort member'};
 // Ensure every cohort scholar has a rank/percentile/tier in both windows.
 // Lifetime ranks already exist; a few five-year ranks were null in the data
 // (zero 2021-2025 works), so fill any gaps by score, then citations.
@@ -25,30 +25,45 @@ function ensureCohortTiers(data){
 const loadScholars=async b=>ensureCohortTiers(await loadJSON(b,'data/scholars.json','scholars',EMBEDDED_SCHOLARS));
 const tierOf=m=>{const p=m&&m.worldRank&&m.worldTotal?m.worldRank/m.worldTotal*100:(m&&m.percentileTop!=null?Number(m.percentileTop):null);return tierLabel(p)};
 const tierBadge=m=>{const th=tierOf(m);return th?` <span class="badge-tier" title="Recognition tier within the 2026 Nature Link cohort (rank ÷ cohort size)">${th}</span>`:''};
-// Estimated percentile for a live OpenAlex scholar who is NOT in the cohort:
-// insert their citations and h-index into the cohort distribution (share of
-// cohort above them, mid-rank for ties, +0.5 smoothing so nobody is 0%/100%)
-// and average the two insertion percentiles. This is an estimate against an
-// elite 201-scholar biodiversity cohort — not an official rank, and not
-// field-adjusted — so it is always labelled "Est." in the UI.
-function estimatedPercentile(citations,hIndex,cohort){
-  if(!Array.isArray(cohort)||!cohort.length)return null;
-  const parts=[];
-  for(const [value,key] of [[citations,'citations'],[hIndex,'hIndex']]){
-    if(value==null||!isFinite(value))continue;
-    const vals=cohort.map(s=>s[key]).filter(v=>v!=null&&isFinite(v));
-    if(!vals.length)continue;
-    const greater=vals.filter(v=>v>value).length, equal=vals.filter(v=>v===value).length;
-    parts.push((greater+0.5*equal+0.5)/(vals.length+1)*100);
+// Estimated GLOBAL percentile for a live OpenAlex scholar NOT in the cohort.
+// The 201 cohort is elite (median ~99,921 citations), so inserting a scholar
+// into it badly understates global standing (e.g. h105 / 58,424 citations
+// read as "Top 86%"). Instead estimate against all scientists worldwide from
+// h-index and citation anchors (approx.: h>=100 Top 0.1%, h>=80 Top 0.5%,
+// h>=60 Top 1%, h>=40 Top 2%, h>=25 Top 5%, h>=15 Top 10%), log-interpolated
+// between anchors and combined by geometric mean. This is an approximate
+// global estimate only — not an official Nature Link rank, not field- or
+// career-stage-adjusted — so it is always labelled "Est. … global" in the UI.
+// Cohort scholars' tiers are unchanged (official cohort rank / cohort size).
+const H_ANCHORS=[[0,95],[1,70],[3,50],[5,35],[8,22],[10,16],[15,10],[25,5],[40,2],[60,1],[80,0.5],[100,0.1],[150,0.05],[250,0.02],[400,0.01]];
+const CITE_ANCHORS=[[0,95],[10,70],[50,50],[100,40],[300,25],[800,10],[2000,5],[5000,2],[10000,1],[25000,0.5],[50000,0.1],[100000,0.05],[250000,0.02],[500000,0.01]];
+const CITE5_ANCHORS=[[0,95],[5,70],[20,50],[50,40],[120,25],[300,10],[800,5],[2000,2],[4000,1],[10000,0.5],[20000,0.1],[40000,0.05],[100000,0.02],[200000,0.01]];
+function anchorPct(value,anchors){
+  if(value==null||!isFinite(value)||value<0)return null;
+  if(value<=anchors[0][0])return anchors[0][1];
+  for(let i=1;i<anchors.length;i++){
+    const [x1,y1]=anchors[i-1],[x2,y2]=anchors[i];
+    if(value<=x2){
+      // log-log interpolation (linear in log(value+1) near zero)
+      const t=(Math.log(value+1)-Math.log(x1+1))/(Math.log(x2+1)-Math.log(x1+1));
+      return Math.exp(Math.log(y1)+t*(Math.log(y2)-Math.log(y1)));
+    }
   }
+  return anchors[anchors.length-1][1];
+}
+function estimatedPercentile(citations,hIndex,opts={}){
+  const parts=[];
+  const cp=anchorPct(citations,opts&&opts.fiveYear?CITE5_ANCHORS:CITE_ANCHORS);
+  if(cp!=null)parts.push(cp);
+  const hp=anchorPct(hIndex,H_ANCHORS);
+  if(hp!=null)parts.push(hp);
   if(!parts.length)return null;
-  const pct=parts.reduce((a,b)=>a+b,0)/parts.length;
-  const total=cohort.length+1; // cohort + this scholar
-  return {pct,rank:Math.min(total,Math.max(1,Math.round(pct/100*total))),total,tier:tierLabel(pct)};
+  const pct=Math.exp(parts.reduce((a,b)=>a+Math.log(b),0)/parts.length);
+  return {pct,tier:tierLabel(pct),global:true};
 }
 const fmtPct=p=>p<1?p.toFixed(2):p<10?p.toFixed(1):String(Math.round(p));
-const estBadge=est=>est?` <span class="badge-tier badge-est" title="Estimated percentile: citations and h-index inserted into the 201-scholar 2026 cohort distribution (average of the two). Not an official cohort rank and not field-adjusted.">Est. Top ${fmtPct(est.pct)}%</span>`:'';
-const estRankCell=est=>est?`<b>Est. #~${num(est.rank)}</b> / ${num(est.total)}<br><small>Top ${fmtPct(est.pct)}% est. · not in 2026 cohort</small>`:'<small>not in 2026 cohort</small>';
+const estBadge=est=>est?` <span class="badge-tier badge-est" title="Estimated global percentile among all scientists, from h-index/citation anchors (approx. h\u2265100 Top 0.1%, h\u226580 Top 0.5%, h\u226560 Top 1%, h\u226540 Top 2%, h\u226525 Top 5%, h\u226515 Top 10%). Not an official Nature Link rank and not field-adjusted.">Est. Top ${fmtPct(est.pct)}% global</span>`:'';
+const estRankCell=est=>est?`<b>Est. Top ${fmtPct(est.pct)}%</b> global<br><small>estimated · not in 2026 cohort</small>`:'<small>not in 2026 cohort</small>';
 const pctOf=m=>(m&&m.worldRank&&m.worldTotal)?(m.worldRank/m.worldTotal*100).toFixed(2):(m&&m.percentileTop!=null?Number(m.percentileTop).toFixed(2):'–');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>v==null?'–':Number(v).toLocaleString();
@@ -121,7 +136,7 @@ function oaRow(a,base,cohort){
   const topic=(a.topics&&a.topics[0])||{};
   const oid=(a.id||'').split('/').pop();
   const h=a.summary_stats?a.summary_stats.h_index:null;
-  const est=estimatedPercentile(a.cited_by_count,h,cohort);
+  const est=estimatedPercentile(a.cited_by_count,h);
   return `<tr><td><a href="${base}scholar/profile.html?openalex=${oid}"><b>${esc(a.display_name)}</b></a><br><small>${esc(inst.display_name||'Institution not listed')}</small> <span class="badge-demo">OpenAlex live</span>${estBadge(est)}</td><td>${esc(topic.field?topic.field.display_name:(topic.display_name||'–'))}<br><small>${esc(topic.display_name||'')}</small></td><td>${esc(inst.country_code||'–')}</td><td>${estRankCell(est)}</td><td>${num(a.cited_by_count)}<br><small>${num(a.works_count)} works</small></td><td>${h??'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`;
 }
 async function searchOpenAlex(q,base,tb,countEl,cohort){
@@ -133,7 +148,7 @@ async function searchOpenAlex(q,base,tb,countEl,cohort){
     if(!r.ok)throw new Error('OpenAlex search failed ('+r.status+'). Please try again.');
     const j=await r.json(), res=j.results||[];
     tb.innerHTML=res.map(a=>oaRow(a,base,cohort)).join('')||'<tr><td colspan="7">No scientists found on OpenAlex for “'+esc(q)+'”. Try a different spelling.</td></tr>';
-    if(countEl)countEl.textContent=`OpenAlex live search (all scientists, CC0) — showing ${res.length} of ${num(j.meta?j.meta.count:res.length)} matches for “${q}”. Metrics are OpenAlex lifetime totals. “Est. Top %” inserts each scholar's citations and h-index into the 201-scholar 2026 cohort distribution — an estimate, not an official cohort rank.`;
+    if(countEl)countEl.textContent=`OpenAlex live search (all scientists, CC0) — showing ${res.length} of ${num(j.meta?j.meta.count:res.length)} matches for “${q}”. Metrics are OpenAlex lifetime totals. “Est. Top % global” is an approximate percentile among all scientists worldwide from h-index/citation anchors — not an official Nature Link rank.`;
     return res.length;
   }catch(e){
     tb.innerHTML=`<tr><td colspan="7">${esc(e.message||'OpenAlex search unavailable.')}</td></tr>`;
@@ -252,15 +267,15 @@ async function initLiveProfile(base,oid){
     set('name',a.display_name);set('inst',(inst.display_name||'Institution not listed')+' · '+(inst.country_code||''));
     set('field',(topic.field?topic.field.display_name:'')+' · '+(topic.display_name||''));
     const h=a.summary_stats?a.summary_stats.h_index:null;
-    const est=estimatedPercentile(a.cited_by_count,h,cohort);
+    const est=estimatedPercentile(a.cited_by_count,h);
     const fyCites=(a.counts_by_year||[]).filter(y=>y.year>=2021&&y.year<=2025).reduce((t,y)=>t+(y.cited_by_count||0),0);
-    const est5=estimatedPercentile(fyCites,null,cohort.map(s=>({citations:(s.fiveYear||{}).citations,hIndex:null})));
-    set('ids',`OpenAlex ${oid}${a.orcid?' · ORCID '+a.orcid.replace('https://orcid.org/',''):''} · Live OpenAlex record (CC0) — not in the 2026 cohort; percentile below is estimated against the cohort`);
+    const est5=estimatedPercentile(fyCites,null,{fiveYear:true});
+    set('ids',`OpenAlex ${oid}${a.orcid?' · ORCID '+a.orcid.replace('https://orcid.org/',''):''} · Live OpenAlex record (CC0) — not in the 2026 cohort; percentile below is an estimated global percentile, not an official rank`);
     set('initials',a.display_name.split(' ').map(w=>w[0]).slice(0,2).join(''));
     const fy=(a.counts_by_year||[]).filter(y=>y.year>=2021&&y.year<=2025);
-    [['citations',num(a.cited_by_count)],['works',a.works_count],['hindex',h??'–'],['rank',est?'Est. #~'+num(est.rank):'–'],['pct',est?(est.tier==='Cohort member'?'Est. Top '+fmtPct(est.pct)+'% vs cohort':est.tier+' (est. Top '+fmtPct(est.pct)+'% vs cohort)'):'–'],['national','–'],['score','–']].forEach(([id,v])=>set(id,v));
-    const estCell=e=>e?`<b>Est. #~${num(e.rank)}</b> / ${num(e.total)}`:'–';
-    const estPctCell=e=>e?`${estBadge(e)}<br><small>Top ${fmtPct(e.pct)}% estimated vs 2026 cohort</small>`:'–';
+    [['citations',num(a.cited_by_count)],['works',a.works_count],['hindex',h??'–'],['rank','Not in cohort'],['pct',est?'Est. Top '+fmtPct(est.pct)+'% global':'–'],['national','–'],['score','–']].forEach(([id,v])=>set(id,v));
+    const estCell=e=>e?'<small>not ranked</small>':'–';
+    const estPctCell=e=>e?`${estBadge(e)}<br><small>Top ${fmtPct(e.pct)}% estimated global</small>`:'–';
     document.getElementById('recordRows').innerHTML=
       `<tr><td>Live OpenAlex (estimated)</td><td>Lifetime</td><td>${esc(topic.display_name||'')}</td><td>${estCell(est)}</td><td>${estPctCell(est)}</td><td>–</td><td>–</td><td>${num(a.cited_by_count)}</td><td>${h??'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`+
       `<tr><td>Live OpenAlex (estimated)</td><td>2021–2025</td><td>${esc(topic.display_name||'')}</td><td>${estCell(est5)}</td><td>${estPctCell(est5)}</td><td>–</td><td>–</td><td>${num(fyCites)}</td><td>–</td><td><small>${fy.reduce((t,y)=>t+(y.works_count||0),0)} works</small></td></tr>`;
