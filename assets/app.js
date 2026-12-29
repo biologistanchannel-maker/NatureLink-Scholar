@@ -10,7 +10,7 @@ function scholarRow(s,base,win){
   const rank=m.worldRank?`#${num(m.worldRank)} / ${num(m.worldTotal)}<br><small>Top ${pctOf(m)}%</small>`:'<small>verification pending</small>';
   const cites=win==='fiveYear'?m.citations:s.citations, works=win==='fiveYear'?m.works:s.works;
   const score=win==='fiveYear'?m.score:s.score, h=win==='fiveYear'?m.hIndex:s.hIndex;
-  return `<tr><td><a href="${base}scholar/profile.html?slug=${s.slug}"><b>${esc(s.name)}</b></a><br><small>${esc(s.institution||'Institution not in seed sample')}</small>${s.slug==='kishwar-ali'?' <span class="badge-demo">owner-supplied</span>':''}</td><td>${esc(s.field)}<br><small>${esc(s.subfield||'')}</small></td><td>${esc(s.countryName||'–')}</td><td>${rank}</td><td>${num(cites)}<br><small>${num(works)} works</small></td><td>${h??'–'}</td><td><b>${score??'–'}</b></td></tr>`}
+  return `<tr><td><a href="${base}scholar/profile.html?slug=${s.slug}"><b>${esc(s.name)}</b></a><br><small>${esc(s.institution||'Institution not listed')}</small>${s.verified?' <span class="badge-demo">verified</span>':''}</td><td>${esc(s.field)}<br><small>${esc(s.subfield||'')}</small></td><td>${esc(s.countryName||'–')}</td><td>${rank}</td><td>${num(cites)}<br><small>${num(works)} works</small></td><td>${h??'–'}</td><td><b>${score??'–'}</b></td></tr>`}
 function advancedControls(anchor,data){
   if(!anchor||document.getElementById('adv'))return;
   const d=document.createElement('div');d.className='controls adv';d.id='adv';
@@ -62,7 +62,7 @@ async function initRankings(base){
   const render=()=>{const win=document.getElementById('window').value;
     const {out}=applyFilters(data,{});
     tb.innerHTML=out.map(s=>{const m=win==='fiveYear'?(s.fiveYear||{}):s;
-      return `<tr><td><b>${m.worldRank?'#'+num(m.worldRank):'–'}</b><br><small>${m.worldTotal?'/ '+num(m.worldTotal):'pending'}</small></td><td><a href="${base}scholar/profile.html?slug=${s.slug}"><b>${esc(s.name)}</b></a><br><small>${esc(s.institution||'')}</small></td><td>${esc(s.field)}<br><small>${esc(s.subfield||'')}</small></td><td>${m.worldRank?'Top '+pctOf(m)+'%':'–'}</td><td>${s.nationalRank?'#'+s.nationalRank+' ('+esc(s.countryName)+')':'–'}</td><td><b>${win==='fiveYear'?m.score??'–':s.score}</b></td><td>${num(win==='fiveYear'?m.citations:s.citations)}</td><td>${s.hIndex??'–'}</td><td>${s.certificateId?`<a href="${base}verify.html?id=${s.certificateId}">${esc(s.certificateId)}</a>`:'<small>seed record</small>'}</td></tr>`}).join('')
+      return `<tr><td><b>${m.worldRank?'#'+num(m.worldRank):'–'}</b><br><small>${m.worldTotal?'/ '+num(m.worldTotal):'pending'}</small></td><td><a href="${base}scholar/profile.html?slug=${s.slug}"><b>${esc(s.name)}</b></a><br><small>${esc(s.institution||'')}</small></td><td>${esc(s.field)}<br><small>${esc(s.subfield||'')}</small></td><td>${m.worldRank?'Top '+pctOf(m)+'%':'–'}</td><td>${s.nationalRank?'#'+s.nationalRank+' ('+esc(s.countryName)+')':'–'}</td><td><b>${win==='fiveYear'?m.score??'–':s.score}</b></td><td>${num(win==='fiveYear'?m.citations:s.citations)}</td><td>${s.hIndex??'–'}</td><td>${s.certificateId?`<a href="${base}verify.html?id=${s.certificateId}">${esc(s.certificateId)}</a>`:'<small>OpenAlex record</small>'}</td></tr>`}).join('')
       ||'<tr><td colspan="9">No records match these criteria.</td></tr>';
     setCount('recordCount',out.length,data.length,'scholar')};
   document.querySelectorAll('.controls input,.controls select').forEach(el=>el.addEventListener('input',render));
@@ -70,7 +70,7 @@ async function initRankings(base){
 function setCount(id,shown,total,label){
   const el=document.getElementById(id); if(!el)return;
   el.textContent=total<1000
-    ? `2026 seed cohort — showing ${shown} of ${total} ${label} records (sampled metrics; production edition rebuilt from OpenAlex CC0).`
+    ? `2026 production cohort (OpenAlex CC0) — showing ${shown} of ${total} ${label} records.`
     : `Showing ${shown} of ${total} ${label} records.`;
 }
 async function initTable(base,opts={}){const data=await loadScholars(base),q=document.getElementById('q'),f=document.getElementById('field'),c=document.getElementById('country'),tb=document.getElementById('rows');if(!tb)return;
@@ -116,8 +116,8 @@ set('name',s.name);set('inst',s.institution+' · '+s.countryName);set('field',s.
 set('ids',`Scholar ID ${s.id}${s.certificateId?' · Certificate '+s.certificateId:''}${s.orcid?' · ORCID '+s.orcid:''}${s.source?' · Source: '+s.source:''}${s.honour?' · '+s.honour:''}`);
 set('initials',s.name.split(' ').map(w=>w[0]).slice(0,2).join(''));
 [['citations',num(s.citations)],['nonself',s.nonSelfCitations!=null?num(s.nonSelfCitations):'–'],['works',s.works],['hindex',s.hIndex??'–'],['dindex',s.dIndex??'–'],['rank',s.cohortRank?'#'+num(s.cohortRank):(s.worldRank?'#'+num(s.worldRank):'–')],['pct',s.percentileTop!=null?'Top '+pctOf(s)+'%':'–'],['national',s.nationalRank?'#'+s.nationalRank+' ('+(s.countryName||s.country||'')+')':'–'],['score',s.score],['selfcite',s.selfCitationRate!=null?s.selfCitationRate+'%':'–']].forEach(([id,v])=>set(id,v));
-const rec=(label,win,m)=>`<tr><td>${label}</td><td>${win}</td><td>${esc(s.field)}${s.subfield?' · '+esc(s.subfield):''}</td><td><b>${m.worldRank?'#'+num(m.worldRank):'–'}</b>${m.worldTotal?' / '+num(m.worldTotal):''}</td><td>${m.percentileTop!=null?'Top '+pctOf(m)+'%':'–'}</td><td>${s.nationalRank?'#'+s.nationalRank+' ('+esc(s.countryName||s.country||'')+')':'–'}</td><td><b>${m.score??'–'}</b></td><td>${num(m.citations)}</td><td>${m.hIndex??s.hIndex??'–'}</td><td>${s.certificateId?`<a href="${base}verify.html?id=${s.certificateId}">Verify</a>`:'<small>seed record</small>'}</td></tr>`;
-document.getElementById('recordRows').innerHTML=rec('Five-year','2021–2025',s.fiveYear||s)+rec('Lifetime','All years (seed sample)',s.lifetime||s);
+const rec=(label,win,m)=>`<tr><td>${label}</td><td>${win}</td><td>${esc(s.field)}${s.subfield?' · '+esc(s.subfield):''}</td><td><b>${m.worldRank?'#'+num(m.worldRank):'–'}</b>${m.worldTotal?' / '+num(m.worldTotal):''}</td><td>${m.percentileTop!=null?'Top '+pctOf(m)+'%':'–'}</td><td>${s.nationalRank?'#'+s.nationalRank+' ('+esc(s.countryName||s.country||'')+')':'–'}</td><td><b>${m.score??'–'}</b></td><td>${num(m.citations)}</td><td>${m.hIndex??s.hIndex??'–'}</td><td>${s.certificateId?`<a href="${base}verify.html?id=${s.certificateId}">Verify</a>`:'<small>OpenAlex record</small>'}</td></tr>`;
+document.getElementById('recordRows').innerHTML=rec('Five-year','2021–2025',s.fiveYear||s)+rec('Lifetime','All years (OpenAlex)',s.lifetime||s);
 const L=s.leadership||{};document.getElementById('leadership').innerHTML=[['Single author',L.singleAuthor],['First author',L.firstAuthor],['Last author',L.lastAuthor],['Corresponding',L.corresponding],['Co-author only',L.coAuthorOnly]].map(([k,v])=>`<div class="card"><b>${v??'–'}</b><span>${k}</span></div>`).join('');
 const cert=document.getElementById('certBtn');if(cert){if(s.certificateId)cert.href=base+'certificates/'+s.slug+'-certificate.pdf';else cert.style.display='none'}
 const b=badgeSnippets(s);document.getElementById('badgeHtml').textContent=b.html;document.getElementById('badgeMd').textContent=b.md}
