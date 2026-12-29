@@ -51,3 +51,5 @@ img{max-width:100%;height:auto}
 .hero-quick{color:var(--mut);font-size:14px}.hero-quick a{color:var(--green2);font-weight:600}
 .controls.adv{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;margin:20px 0}
+
+.badge-tier{display:inline-block;background:#e3f0ff;color:#1450a0;border:1px solid #bcd6f7;border-radius:999px;padding:1px 8px;font-size:.78em;font-weight:700;white-space:nowrap}
