@@ -1,4 +1,4 @@
-# Nature Link Scholars — Full Package v2
+# Nature Link Scholars — Full Package v3
 
 Original scholar/institution ranking mini-website for **Hindukush Biodiversity**,
 ready to integrate at `scholars.hindukushbiodiversity.com/`
@@ -14,6 +14,20 @@ static host (Netlify / Vercel / Cloudflare Pages / GitHub Pages).
 > *open-data approach*: harvest public metadata, compute bibliometrics, rank
 > within cohorts, freeze a versioned edition. Verify every record before
 > publishing.
+
+
+## v3 (2026-12-29) — seed cohort + advanced search
+- Prominent homepage hero search; scholar search criteria: name, institution,
+  country, field, subfield, min citations, min h-index, min score, rank within
+  top N, lifetime / five-year (2021–2025) window; sorting by rank, citations,
+  h-index, score, works, name. Institution search: sort + min scholars/citations.
+- Data: 160 seed scholars (40/field) + aggregated institutions from Europe PMC
+  most-cited papers per field (sampled lower-bound metrics, labelled on site).
+  OpenAlex (CC0) is the production source; its shared free API budget was
+  exhausted 2026-12-29 (HTTP 429). Rebuild with a free key:
+  `OPENALEX_API_KEY=... python3 scripts/build_v3_data.py --source openalex`
+  (verify subfield IDs in the script first). Kishwar Ali owner-supplied record
+  preserved, verification pending, excluded from cohort rank. No demo data.
 
 ## Menus / pages (shared header nav + footer on every page)
 Home · Top 1000 Scholars · Top 1000 Institutions · Fields (20 major fields) ·
