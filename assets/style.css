@@ -43,3 +43,11 @@ img{max-width:100%;height:auto}
  th,td{padding:9px;font-size:14px}
  footer{padding:18px 4vw;overflow-wrap:anywhere}
 }
+
+/* v3: hero search + advanced criteria */
+.hero-search{display:flex;gap:10px;margin:20px 0 8px;flex-wrap:wrap}
+.hero-search input{flex:1 1 320px;font-size:18px;padding:15px 16px;border:2px solid var(--green2);border-radius:12px;background:#fff}
+.hero-search .btn{font-size:17px;padding:15px 26px}
+.hero-quick{color:var(--mut);font-size:14px}.hero-quick a{color:var(--green2);font-weight:600}
+.controls.adv{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;margin:20px 0}
