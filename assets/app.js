@@ -1,6 +1,6 @@
 // Nature Link Scholars v3 — advanced search (name/institution/country/field/subfield/citations/h-index/score/rank, lifetime & 5-year), filters & sorting — data-driven pages from data/*.json (embedded fallback for file://)
 const EMBEDDED_SCHOLARS=[{"id":"NL-2026-0001","slug":"kishwar-ali","name":"Kishwar Ali","institution":"University of Doha for Science and Technology","country":"QA","countryName":"Qatar","field":"Ecology and Vegetation Dynamics","window":"2021-2025","citations":906,"nonSelfCitations":688,"works":56,"hIndex":18,"dIndex":6,"selfCitationRate":24.1,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"demo":false,"certificateId":"NL2026-0001-KA","leadership":{"singleAuthor":0,"firstAuthor":8,"lastAuthor":9,"corresponding":24,"coAuthorOnly":39},"lifetime":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":24.1},"fiveYear":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":33.3}}];
-async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261229-3');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
+async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261229-4');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
 const loadScholars=b=>loadJSON(b,'data/scholars.json','scholars',EMBEDDED_SCHOLARS);
 const pctOf=m=>(m&&m.worldRank&&m.worldTotal)?(m.worldRank/m.worldTotal*100).toFixed(2):(m&&m.percentileTop!=null?Number(m.percentileTop).toFixed(2):'–');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -65,6 +65,49 @@ function applyFilters(data,opts={}){
   out.sort(sort==='name'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>key(a)-key(b));
   return {out,pool,win};
 }
+
+// Live search across ALL scientists via OpenAlex public API (CC0, no key in frontend).
+// Anonymous rate limits apply per visitor IP; failures are reported honestly.
+const OA='https://api.openalex.org';
+function oaRow(a,base){
+  const inst=(a.last_known_institutions&&a.last_known_institutions[0])||{};
+  const topic=(a.topics&&a.topics[0])||{};
+  const oid=(a.id||'').split('/').pop();
+  const h=a.summary_stats?a.summary_stats.h_index:null;
+  return `<tr><td><a href="${base}scholar/profile.html?openalex=${oid}"><b>${esc(a.display_name)}</b></a><br><small>${esc(inst.display_name||'Institution not listed')}</small> <span class="badge-demo">OpenAlex live</span></td><td>${esc(topic.field?topic.field.display_name:(topic.display_name||'–'))}<br><small>${esc(topic.display_name||'')}</small></td><td>${esc(inst.country_code||'–')}</td><td><small>not in 2026 cohort</small></td><td>${num(a.cited_by_count)}<br><small>${num(a.works_count)} works</small></td><td>${h??'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`;
+}
+async function searchOpenAlex(q,base,tb,countEl){
+  tb.innerHTML='<tr><td colspan="7">Searching all scientists on OpenAlex…</td></tr>';
+  try{
+    const url=`${OA}/authors?search=${encodeURIComponent(q)}&per-page=25&select=id,display_name,works_count,cited_by_count,summary_stats,last_known_institutions,topics,orcid`;
+    const r=await fetch(url);
+    if(r.status===429)throw new Error('OpenAlex free daily limit reached for this network — please try again later, or search the 201-scholar cohort above.');
+    if(!r.ok)throw new Error('OpenAlex search failed ('+r.status+'). Please try again.');
+    const j=await r.json(), res=j.results||[];
+    tb.innerHTML=res.map(a=>oaRow(a,base)).join('')||'<tr><td colspan="7">No scientists found on OpenAlex for “'+esc(q)+'”. Try a different spelling.</td></tr>';
+    if(countEl)countEl.textContent=`OpenAlex live search (all scientists, CC0) — showing ${res.length} of ${num(j.meta?j.meta.count:res.length)} matches for “${q}”. Metrics are OpenAlex lifetime totals; these scholars are not ranked in the 2026 cohort.`;
+    return res.length;
+  }catch(e){
+    tb.innerHTML=`<tr><td colspan="7">${esc(e.message||'OpenAlex search unavailable.')}</td></tr>`;
+    if(countEl)countEl.textContent='OpenAlex live search unavailable right now.';
+    return -1;
+  }
+}
+function liveSearchControls(base,tb){
+  if(document.getElementById('liveOA'))return;
+  const anchor=document.getElementById('recordCount'); if(!anchor)return;
+  const d=document.createElement('div');d.className='controls';d.id='liveOA';
+  d.innerHTML=`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="allScientists" style="width:auto"> Search <b>all scientists</b> (live OpenAlex), not just the 201 cohort</label>
+  <button class="btn" id="liveBtn" type="button">🔎 Search all scientists</button><span></span>`;
+  anchor.after(d);
+  d.querySelector('#liveBtn').addEventListener('click',()=>{
+    const q=(document.getElementById('q')?.value||'').trim();
+    if(q.length<2){tb.innerHTML='<tr><td colspan="7">Type a scientist name above, then search all scientists.</td></tr>';return}
+    document.getElementById('allScientists').checked=true;
+    searchOpenAlex(q,base,tb,document.getElementById('recordCount'));
+  });
+}
+
 async function initRankings(base){
   const data=await loadScholars(base),tb=document.getElementById('rankRows');if(!tb)return;
   const f=document.getElementById('field');
@@ -92,9 +135,16 @@ async function initTable(base,opts={}){const data=await loadScholars(base),q=doc
 [...new Set(data.map(s=>s.countryName).filter(Boolean))].sort().forEach(v=>c.innerHTML+=`<option>${esc(v)}</option>`);preselectField(f,data);
 const qParam=new URLSearchParams(location.search).get('q');if(qParam&&q)q.value=qParam;
 advancedControls(document.querySelector('.controls'),data);
+liveSearchControls(base,tb);
+let liveTimer=null;
 const render=()=>{const {out,pool,win}=applyFilters(data,opts);
-tb.innerHTML=out.map(s=>scholarRow(s,base,win)).join('')||'<tr><td colspan="7">No scholars match these criteria.</td></tr>';setCount('recordCount',out.length,pool.length,'scholar')};
-document.querySelectorAll('.controls input,.controls select').forEach(el=>el.addEventListener('input',render));render()}
+const qv=(q?.value||'').trim();
+if(document.getElementById('allScientists')?.checked&&qv.length>=2){
+  clearTimeout(liveTimer);liveTimer=setTimeout(()=>searchOpenAlex(qv,base,tb,document.getElementById('recordCount')),450);return}
+tb.innerHTML=out.map(s=>scholarRow(s,base,win)).join('')||'<tr><td colspan="7">No scholars in the 2026 cohort match — searching all scientists on OpenAlex…</td></tr>';setCount('recordCount',out.length,pool.length,'scholar');
+if(!out.length&&qv.length>=2){clearTimeout(liveTimer);liveTimer=setTimeout(()=>searchOpenAlex(qv,base,tb,document.getElementById('recordCount')),450)}};
+document.querySelectorAll('.controls input,.controls select').forEach(el=>el.addEventListener('input',render));
+document.getElementById('allScientists')?.addEventListener('change',render);render()}
 async function initInstitutions(base,opts={}){const data=await loadJSON(base,'data/institutions.json','institutions',[]),q=document.getElementById('q'),c=document.getElementById('country'),tb=document.getElementById('instRows');if(!tb)return;
 [...new Set(data.map(i=>i.countryName))].sort().forEach(v=>c.innerHTML+=`<option>${esc(v)}</option>`);
 const adv=document.createElement('div');adv.className='controls adv';adv.innerHTML='<select id="isort"><option value="rank">Sort: rank</option><option value="citations">Sort: citations</option><option value="scholars">Sort: scholars</option><option value="score">Sort: score</option><option value="name">Sort: name A–Z</option></select><input id="minScholars" type="number" min="0" placeholder="Min scholars"><input id="minInstCites" type="number" min="0" placeholder="Min citations">';
@@ -119,12 +169,15 @@ sel.addEventListener('input',render);render()}
 async function initVerify(base){const certs=await loadJSON(base,'data/certificates.json','certificates',[]),
 input=document.getElementById('certId'),out=document.getElementById('verifyOut');
 const pre=new URLSearchParams(location.search).get('id');if(pre)input.value=pre;
-const run=()=>{const id=input.value.trim().toUpperCase();if(!id){out.innerHTML='';return}
+const run=()=>{const id=input.value.trim().toUpperCase().replace(/\s+/g,'');if(!id){out.innerHTML='';return}
 const c=certs.find(x=>x.certificateId.toUpperCase()===id);
-out.innerHTML=c?`<div class="notice"><b>✅ Certificate found (${esc(c.status)} record)</b><br>${esc(c.name)} — ${esc(c.institution)}<br>Field: ${esc(c.field)} · World rank #${c.worldRank.toLocaleString()} · Top ${pctOf(c)}%<br>Edition: ${esc(c.edition)} · Data cutoff ${esc(c.dataCutoff)} · Issued ${esc(c.issued)}<br><a href="${base}scholar/profile.html?slug=${c.slug}">View scholar profile</a></div>`
+out.innerHTML=c?`<div class="notice"><b>✅ Certificate verified (${esc(c.status)})</b><br><b>${esc(c.name)}</b> — ${esc(c.institution)}<br>Field: ${esc(c.field)} · Cohort rank #${c.worldRank.toLocaleString()} of ${num(c.worldTotal)}<br>${c.citations!=null?`Citations ${num(c.citations)} · Works ${num(c.works)} · h-index ${c.hIndex} · `:''}Edition: ${esc(c.edition)} · Data cutoff ${esc(c.dataCutoff)} · Issued ${esc(c.issued)}<br><a href="${base}scholar/profile.html?slug=${c.slug}">View scholar profile</a>${c.pdf?` · <a href="${base}${esc(c.pdf)}" download>⬇ Download PDF certificate</a>`:''}</div>`
 :`<div class="notice"><b>❌ No certificate with ID ${esc(id)} in this registry.</b> Check the ID exactly as printed, or contact the editorial team.</div>`};
 document.getElementById('verifyBtn').addEventListener('click',run);input.addEventListener('keydown',e=>{if(e.key==='Enter')run()});if(pre)run()}
-async function initProfile(base){const slug=new URLSearchParams(location.search).get('slug')||'kishwar-ali';
+async function initProfile(base){
+const oaId=new URLSearchParams(location.search).get('openalex');
+if(oaId){await initLiveProfile(base,oaId);return}
+const slug=new URLSearchParams(location.search).get('slug')||'kishwar-ali';
 const data=await loadScholars(base),s=data.find(x=>x.slug===slug)||data[0];
 document.title=s.name+' | Nature Link Scholars';
 const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
@@ -137,6 +190,32 @@ document.getElementById('recordRows').innerHTML=rec('Five-year','2021–2025',s.
 const L=s.leadership||{};document.getElementById('leadership').innerHTML=[['Single author',L.singleAuthor],['First author',L.firstAuthor],['Last author',L.lastAuthor],['Corresponding',L.corresponding],['Co-author only',L.coAuthorOnly]].map(([k,v])=>`<div class="card"><b>${v??'–'}</b><span>${k}</span></div>`).join('');
 const cert=document.getElementById('certBtn');if(cert){if(s.certificateId)cert.href=base+'certificates/'+s.slug+'-certificate.pdf';else cert.style.display='none'}
 const b=badgeSnippets(s);document.getElementById('badgeHtml').textContent=b.html;document.getElementById('badgeMd').textContent=b.md}
+
+async function initLiveProfile(base,oid){
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('name','Loading from OpenAlex…');
+  try{
+    const r=await fetch(`${OA}/authors/${encodeURIComponent(oid)}?select=id,display_name,works_count,cited_by_count,summary_stats,last_known_institutions,topics,orcid,counts_by_year`);
+    if(r.status===429)throw new Error('OpenAlex free daily limit reached for this network — please try again later.');
+    if(!r.ok)throw new Error('OpenAlex profile not found ('+r.status+').');
+    const a=await r.json(),inst=(a.last_known_institutions&&a.last_known_institutions[0])||{},topic=(a.topics&&a.topics[0])||{};
+    document.title=a.display_name+' | Nature Link Scholars';
+    set('name',a.display_name);set('inst',(inst.display_name||'Institution not listed')+' · '+(inst.country_code||''));
+    set('field',(topic.field?topic.field.display_name:'')+' · '+(topic.display_name||''));
+    set('ids',`OpenAlex ${oid}${a.orcid?' · ORCID '+a.orcid.replace('https://orcid.org/',''):''} · Live OpenAlex record (CC0) — not ranked in the 2026 cohort`);
+    set('initials',a.display_name.split(' ').map(w=>w[0]).slice(0,2).join(''));
+    const fy=(a.counts_by_year||[]).filter(y=>y.year>=2021&&y.year<=2025);
+    [['citations',num(a.cited_by_count)],['works',a.works_count],['hindex',a.summary_stats?a.summary_stats.h_index:'–'],['rank','–'],['pct','–'],['national','–'],['score','–']].forEach(([id,v])=>set(id,v));
+    document.getElementById('recordRows').innerHTML=
+      `<tr><td>Live OpenAlex</td><td>Lifetime</td><td>${esc(topic.display_name||'')}</td><td>–</td><td>–</td><td>–</td><td>–</td><td>${num(a.cited_by_count)}</td><td>${a.summary_stats?a.summary_stats.h_index:'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`+
+      `<tr><td>Live OpenAlex</td><td>2021–2025</td><td>${esc(topic.display_name||'')}</td><td>–</td><td>–</td><td>–</td><td>–</td><td>${num(fy.reduce((t,y)=>t+(y.cited_by_count||0),0))}</td><td>–</td><td><small>${fy.reduce((t,y)=>t+(y.works_count||0),0)} works</small></td></tr>`;
+    const cert=document.getElementById('certBtn');if(cert)cert.style.display='none';
+    const b=badgeSnippets({slug:'',name:a.display_name});
+    document.getElementById('badgeHtml').textContent='Badge available for ranked cohort profiles.';
+    document.getElementById('badgeMd').textContent='';
+  }catch(e){set('name','Profile unavailable');set('inst',e.message)}
+}
+
 async function initInstitutionProfile(base){const slug=new URLSearchParams(location.search).get('slug');
 const insts=await loadJSON(base,'data/institutions.json','institutions',[]),i=insts.find(x=>x.slug===slug)||insts[0];if(!i)return;
 document.title=i.name+' | Nature Link Scholars';
