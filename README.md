@@ -1,7 +1,7 @@
 # Nature Link Scholars — Full Package v2
 
 Original scholar/institution ranking mini-website for **Hindukush Biodiversity**,
-ready to integrate at `hindukushbiodiversity.com/nature-link-scholars/`
+ready to integrate at `scholars.hindukushbiodiversity.com/`
 (or a `scholars.` subdomain). Static HTML/CSS/JS + JSON data + Python backend
 scripts. No build step, no database server, £0 on existing hosting or any free
 static host (Netlify / Vercel / Cloudflare Pages / GitHub Pages).
@@ -25,8 +25,8 @@ Claim / Correction · Partnerships · About · Contact · FAQ · Privacy · Term
 All tables/searches are data-driven from `data/*.json`:
 `scholars.json`, `institutions.json`, `fields.json`, `certificates.json`
 (verification registry). Sample data is labelled: Kishwar Ali = owner-supplied
-sample (906 citations, 56 works, h-index 18, rank #876/11,632, Top 7.96%);
-other scholars/institutions are fictional DEMO records — delete before launch.
+sample (906 citations, 56 works, h-index 18, rank #876/11,632, Top 7.53%);
+demo scholars/institutions were removed 2026-12-29; only the owner-supplied Kishwar Ali record remains, verification pending.
 
 ## Backend data pipeline — "same way" as ranking services
 `scripts/pipeline.py` (stdlib only) + `scripts/fetch_openalex.py`:
@@ -71,7 +71,7 @@ honour line (e.g. World Top 2% — sample wording), field, world/national rank,
 percentile, score, edition + data cutoff, metrics row (lifetime citations,
 lifetime works, global h-index, D-index, self-cite rate), issued date,
 certificate ID, QR code to
-`hindukushbiodiversity.com/nature-link-scholars/verify.html?id=…`,
+`scholars.hindukushbiodiversity.com/verify.html?id=…`,
 methodology URL, signature line, and the not-a-qualification disclaimer.
 
 ## Integration into Hindukushbiodiversity.com
@@ -79,7 +79,7 @@ methodology URL, signature line, and the not-a-qualification disclaimer.
    links throughout — works in a subfolder unchanged), or point a
    `scholars.hindukushbiodiversity.com` subdomain at it.
 2. Add a menu/tab link "Nature Link Scholars" → `/nature-link-scholars/`.
-3. Replace sample/demo data via the pipeline; wire `claim.html` to Netlify
+3. Populate verified data via the pipeline; wire `claim.html` to Netlify
    Forms / Formspree / your CMS inbox; set a real contact email.
 4. Optional: pretty URLs (`/scholar/kishwar-ali`) via host rewrites.
 
