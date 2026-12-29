@@ -1,0 +1,75 @@
+{
+  "registry": "Nature Link Scholars certificate verification registry (prototype)",
+  "certificates": [
+    {
+      "certificateId": "NL2026-0001-KA",
+      "scholarId": "NL-2026-0001",
+      "slug": "kishwar-ali",
+      "name": "Kishwar Ali",
+      "institution": "University of Doha for Science and Technology",
+      "field": "Ecology and Vegetation Dynamics",
+      "edition": "Nature Link Scholars 2026 Edition (Prototype)",
+      "dataCutoff": "2025-12-31",
+      "issued": "2026-12-28",
+      "status": "sample",
+      "worldRank": 876,
+      "percentileTop": 7.96
+    },
+    {
+      "certificateId": "NL2026-0002-AR",
+      "scholarId": "NL-2026-0002",
+      "slug": "demo-amina-rahman",
+      "name": "Amina Rahman (Demo)",
+      "institution": "Demo University of the Hindu Kush",
+      "field": "Alpine Botany",
+      "edition": "Nature Link Scholars 2026 Edition (Prototype)",
+      "dataCutoff": "2025-12-31",
+      "issued": "2026-12-28",
+      "status": "demo",
+      "worldRank": 412,
+      "percentileTop": 3.54
+    },
+    {
+      "certificateId": "NL2026-0003-JO",
+      "scholarId": "NL-2026-0003",
+      "slug": "demo-james-okafor",
+      "name": "James Okafor (Demo)",
+      "institution": "Demo Institute of Conservation",
+      "field": "Conservation Biology",
+      "edition": "Nature Link Scholars 2026 Edition (Prototype)",
+      "dataCutoff": "2025-12-31",
+      "issued": "2026-12-28",
+      "status": "demo",
+      "worldRank": 158,
+      "percentileTop": 1.36
+    },
+    {
+      "certificateId": "NL2026-0004-LF",
+      "scholarId": "NL-2026-0004",
+      "slug": "demo-lena-fischer",
+      "name": "Lena Fischer (Demo)",
+      "institution": "Demo Alpine Research Centre",
+      "field": "Agroecology",
+      "edition": "Nature Link Scholars 2026 Edition (Prototype)",
+      "dataCutoff": "2025-12-31",
+      "issued": "2026-12-28",
+      "status": "demo",
+      "worldRank": 1502,
+      "percentileTop": 12.91
+    },
+    {
+      "certificateId": "NL2026-0005-OH",
+      "scholarId": "NL-2026-0005",
+      "slug": "demo-omar-haddad",
+      "name": "Omar Haddad (Demo)",
+      "institution": "Demo Drylands University",
+      "field": "Dryland Ecology",
+      "edition": "Nature Link Scholars 2026 Edition (Prototype)",
+      "dataCutoff": "2025-12-31",
+      "issued": "2026-12-28",
+      "status": "demo",
+      "worldRank": 2105,
+      "percentileTop": 18.1
+    }
+  ]
+}

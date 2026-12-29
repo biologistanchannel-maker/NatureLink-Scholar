@@ -1,0 +1,164 @@
+{
+  "fields": [
+    {
+      "name": "Agriculture and Agroecology",
+      "slug": "agriculture-agroecology",
+      "topics": [
+        "Agriculture and Agroecology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Alpine and Mountain Ecology",
+      "slug": "alpine-mountain-ecology",
+      "topics": [
+        "Alpine and Mountain Ecology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Aquatic Ecology",
+      "slug": "aquatic-ecology",
+      "topics": [
+        "Aquatic Ecology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Biodiversity and Conservation",
+      "slug": "biodiversity-conservation",
+      "topics": [
+        "Biodiversity and Conservation \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Botany and Plant Sciences",
+      "slug": "botany-plant-sciences",
+      "topics": [
+        "Botany and Plant Sciences \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Climate and Ecosystem Change",
+      "slug": "climate-ecosystem-change",
+      "topics": [
+        "Climate and Ecosystem Change \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Dryland Ecology",
+      "slug": "dryland-ecology",
+      "topics": [
+        "Dryland Ecology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Ecology and Vegetation Dynamics",
+      "slug": "ecology-vegetation-dynamics",
+      "topics": [
+        "Ecology and Vegetation Dynamics \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Entomology",
+      "slug": "entomology",
+      "topics": [
+        "Entomology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Environmental Science",
+      "slug": "environmental-science",
+      "topics": [
+        "Environmental Science \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Forestry and Rangelands",
+      "slug": "forestry-rangelands",
+      "topics": [
+        "Forestry and Rangelands \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Freshwater Biology",
+      "slug": "freshwater-biology",
+      "topics": [
+        "Freshwater Biology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Genetics and Evolution",
+      "slug": "genetics-evolution",
+      "topics": [
+        "Genetics and Evolution \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Marine Biology",
+      "slug": "marine-biology",
+      "topics": [
+        "Marine Biology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Microbiology and Soil Science",
+      "slug": "microbiology-soil-science",
+      "topics": [
+        "Microbiology and Soil Science \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Ornithology and Wildlife",
+      "slug": "ornithology-wildlife",
+      "topics": [
+        "Ornithology and Wildlife \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Plant Physiology",
+      "slug": "plant-physiology",
+      "topics": [
+        "Plant Physiology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Pollination Ecology",
+      "slug": "pollination-ecology",
+      "topics": [
+        "Pollination Ecology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Restoration Ecology",
+      "slug": "restoration-ecology",
+      "topics": [
+        "Restoration Ecology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    },
+    {
+      "name": "Zoology",
+      "slug": "zoology",
+      "topics": [
+        "Zoology \u2014 core topics",
+        "Hindu Kush / regional studies"
+      ]
+    }
+  ]
+}

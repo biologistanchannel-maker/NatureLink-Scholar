@@ -1,0 +1,66 @@
+{
+  "edition": "Nature Link Scholars 2026 Edition (Prototype)",
+  "note": "SAMPLE/DEMO institution records - replace with OpenAlex-derived aggregates before publishing.",
+  "institutions": [
+    {
+      "slug": "university-of-doha-for-science-and-technology",
+      "name": "University of Doha for Science and Technology",
+      "country": "QA",
+      "countryName": "Qatar",
+      "worldRank": 412,
+      "scholars": 38,
+      "citations": 18420,
+      "works": 1420,
+      "score": 81.4,
+      "demo": false
+    },
+    {
+      "slug": "demo-university-of-the-hindu-kush",
+      "name": "Demo University of the Hindu Kush",
+      "country": "PK",
+      "countryName": "Pakistan",
+      "worldRank": 205,
+      "scholars": 64,
+      "citations": 29110,
+      "works": 2105,
+      "score": 86.9,
+      "demo": true
+    },
+    {
+      "slug": "demo-institute-of-conservation",
+      "name": "Demo Institute of Conservation",
+      "country": "GB",
+      "countryName": "United Kingdom",
+      "worldRank": 96,
+      "scholars": 112,
+      "citations": 52340,
+      "works": 3310,
+      "score": 92.3,
+      "demo": true
+    },
+    {
+      "slug": "demo-alpine-research-centre",
+      "name": "Demo Alpine Research Centre",
+      "country": "DE",
+      "countryName": "Germany",
+      "worldRank": 388,
+      "scholars": 41,
+      "citations": 19780,
+      "works": 1290,
+      "score": 82.1,
+      "demo": true
+    },
+    {
+      "slug": "demo-drylands-university",
+      "name": "Demo Drylands University",
+      "country": "QA",
+      "countryName": "Qatar",
+      "worldRank": 640,
+      "scholars": 22,
+      "citations": 9640,
+      "works": 760,
+      "score": 76.8,
+      "demo": true
+    }
+  ]
+}
