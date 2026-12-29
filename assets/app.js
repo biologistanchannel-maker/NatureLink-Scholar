@@ -1,6 +1,6 @@
 // Nature Link Scholars v3 — advanced search (name/institution/country/field/subfield/citations/h-index/score/rank, lifetime & 5-year), filters & sorting — data-driven pages from data/*.json (embedded fallback for file://)
 const EMBEDDED_SCHOLARS=[{"id":"NL-2026-0001","slug":"kishwar-ali","name":"Kishwar Ali","institution":"University of Doha for Science and Technology","country":"QA","countryName":"Qatar","field":"Ecology and Vegetation Dynamics","window":"2021-2025","citations":906,"nonSelfCitations":688,"works":56,"hIndex":18,"dIndex":6,"selfCitationRate":24.1,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"demo":false,"certificateId":"NL2026-0001-KA","leadership":{"singleAuthor":0,"firstAuthor":8,"lastAuthor":9,"corresponding":24,"coAuthorOnly":39},"lifetime":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":24.1},"fiveYear":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":33.3}}];
-async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path);if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
+async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261229-3');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
 const loadScholars=b=>loadJSON(b,'data/scholars.json','scholars',EMBEDDED_SCHOLARS);
 const pctOf=m=>(m&&m.worldRank&&m.worldTotal)?(m.worldRank/m.worldTotal*100).toFixed(2):(m&&m.percentileTop!=null?Number(m.percentileTop).toFixed(2):'–');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -11,6 +11,20 @@ function scholarRow(s,base,win){
   const cites=win==='fiveYear'?m.citations:s.citations, works=win==='fiveYear'?m.works:s.works;
   const score=win==='fiveYear'?m.score:s.score, h=win==='fiveYear'?m.hIndex:s.hIndex;
   return `<tr><td><a href="${base}scholar/profile.html?slug=${s.slug}"><b>${esc(s.name)}</b></a><br><small>${esc(s.institution||'Institution not listed')}</small>${s.verified?' <span class="badge-demo">verified</span>':''}</td><td>${esc(s.field)}<br><small>${esc(s.subfield||'')}</small></td><td>${esc(s.countryName||'–')}</td><td>${rank}</td><td>${num(cites)}<br><small>${num(works)} works</small></td><td>${h??'–'}</td><td><b>${score??'–'}</b></td></tr>`}
+
+function preselectField(f,data){
+  if(!f)return;
+  const want=new URLSearchParams(location.search).get('field');
+  if(!want)return;
+  const fields=[...new Set(data.map(s=>s.field).filter(Boolean))];
+  const alias={'Ecology and Vegetation Dynamics':'Ecology'};
+  const match=fields.find(v=>v===want)||alias[want]
+    ||fields.find(v=>want.toLowerCase().includes(v.toLowerCase())||v.toLowerCase().includes(want.toLowerCase()));
+  const value=match||want;
+  if(![...f.options||[]].some(o=>o.value===value)&&!f.innerHTML.includes('>'+esc(value)+'<'))
+    f.innerHTML+=`<option>${esc(value)}</option>`;
+  f.value=value;
+}
 function advancedControls(anchor,data){
   if(!anchor||document.getElementById('adv'))return;
   const d=document.createElement('div');d.className='controls adv';d.id='adv';
@@ -27,7 +41,7 @@ function advancedControls(anchor,data){
   d.querySelector('#clearFilters').addEventListener('click',()=>{
     ['q','field','country','subfield','minCites','minH','minScore','maxRank'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
     document.getElementById('window').value='lifetime';document.getElementById('sort').value='rank';
-    d.dispatchEvent(new Event('input',{bubbles:true}));});
+    (document.getElementById('q')||d).dispatchEvent(new Event('input',{bubbles:true}));});
   return d;
 }
 function applyFilters(data,opts={}){
@@ -75,10 +89,12 @@ function setCount(id,shown,total,label){
 }
 async function initTable(base,opts={}){const data=await loadScholars(base),q=document.getElementById('q'),f=document.getElementById('field'),c=document.getElementById('country'),tb=document.getElementById('rows');if(!tb)return;
 [...new Set(data.map(s=>s.field))].sort().forEach(v=>f.innerHTML+=`<option>${esc(v)}</option>`);
-[...new Set(data.map(s=>s.countryName))].sort().forEach(v=>c.innerHTML+=`<option>${esc(v)}</option>`);preselectField(f,data);
-const render=()=>{const t=(q.value||'').toLowerCase();const pool=opts.top1000?data.filter(s=>s.worldRank<=1000):data;const out=pool.filter(s=>(!t||(s.name+s.institution+s.field).toLowerCase().includes(t))&&(!f.value||s.field===f.value)&&(!c.value||s.countryName===c.value)).sort((a,b)=>a.worldRank-b.worldRank);
-tb.innerHTML=out.map(s=>scholarRow(s,base)).join('')||'<tr><td colspan="7">No scholars match yet.</td></tr>';setCount('recordCount',out.length,pool.length,'scholar')};
-[q,f,c].forEach(el=>el.addEventListener('input',render));render()}
+[...new Set(data.map(s=>s.countryName).filter(Boolean))].sort().forEach(v=>c.innerHTML+=`<option>${esc(v)}</option>`);preselectField(f,data);
+const qParam=new URLSearchParams(location.search).get('q');if(qParam&&q)q.value=qParam;
+advancedControls(document.querySelector('.controls'),data);
+const render=()=>{const {out,pool,win}=applyFilters(data,opts);
+tb.innerHTML=out.map(s=>scholarRow(s,base,win)).join('')||'<tr><td colspan="7">No scholars match these criteria.</td></tr>';setCount('recordCount',out.length,pool.length,'scholar')};
+document.querySelectorAll('.controls input,.controls select').forEach(el=>el.addEventListener('input',render));render()}
 async function initInstitutions(base,opts={}){const data=await loadJSON(base,'data/institutions.json','institutions',[]),q=document.getElementById('q'),c=document.getElementById('country'),tb=document.getElementById('instRows');if(!tb)return;
 [...new Set(data.map(i=>i.countryName))].sort().forEach(v=>c.innerHTML+=`<option>${esc(v)}</option>`);
 const adv=document.createElement('div');adv.className='controls adv';adv.innerHTML='<select id="isort"><option value="rank">Sort: rank</option><option value="citations">Sort: citations</option><option value="scholars">Sort: scholars</option><option value="score">Sort: score</option><option value="name">Sort: name A–Z</option></select><input id="minScholars" type="number" min="0" placeholder="Min scholars"><input id="minInstCites" type="number" min="0" placeholder="Min citations">';
@@ -87,7 +103,7 @@ const render=()=>{const t=(q.value||'').toLowerCase();const pool=opts.top1000?da
 const ms=+document.getElementById('minScholars').value||0,mc=+document.getElementById('minInstCites').value||0,sk=document.getElementById('isort').value;
 const ik={rank:i=>i.worldRank,citations:i=>-i.citations,scholars:i=>-i.scholars,score:i=>-i.score}[sk];
 tb.innerHTML=pool.filter(i=>(!t||(i.name+i.countryName).toLowerCase().includes(t))&&(!c.value||i.countryName===c.value)&&i.scholars>=ms&&i.citations>=mc).sort(sk==='name'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>ik(a)-ik(b))
-.map(i=>`<tr><td><b>#${i.worldRank}</b></td><td><a href="${base}institution/profile.html?slug=${i.slug}"><b>${esc(i.name)}</b></a></td><td>${esc(i.countryName)}</td><td>${i.scholars}</td><td>${i.citations.toLocaleString()}</td><td><b>${i.score}</b></td></tr>`).join('')||'<tr><td colspan="6">No institutions match these criteria.</td></tr>';const shown=pool.filter(i=>(!t||(i.name+i.countryName).toLowerCase().includes(t))&&(!c.value||i.countryName===c.value)).length;setCount('recordCount',shown,pool.length,'institution')};
+.map(i=>`<tr><td><b>#${i.worldRank}</b></td><td><a href="${base}institution/profile.html?slug=${i.slug}"><b>${esc(i.name)}</b></a></td><td>${esc(i.countryName)}</td><td>${i.scholars}</td><td>${i.citations.toLocaleString()}</td><td><b>${i.score}</b></td></tr>`).join('')||'<tr><td colspan="6">No institutions match these criteria.</td></tr>';const shown=pool.filter(i=>(!t||(i.name+i.countryName).toLowerCase().includes(t))&&(!c.value||i.countryName===c.value)&&i.scholars>=ms&&i.citations>=mc).length;setCount('recordCount',shown,pool.length,'institution')};
 document.querySelectorAll('.controls input,.controls select').forEach(el=>el.addEventListener('input',render));render()}
 async function initFields(base){const fields=await loadJSON(base,'data/fields.json','fields',[]),el=document.getElementById('fieldCards');
 el.innerHTML=fields.map(f=>`<div class="card field-card"><div class="field-icon" aria-hidden="true">🌿</div><h3 class="field-name"><a href="${base}rankings.html?field=${encodeURIComponent(f.name)}">${esc(f.name)}</a></h3><p class="field-topics">${f.topics.map(esc).join('<br>')}</p><p><a class="btn" href="${base}rankings.html?field=${encodeURIComponent(f.name)}">View rankings</a></p></div>`).join('')}
