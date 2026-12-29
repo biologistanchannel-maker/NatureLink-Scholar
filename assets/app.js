@@ -1,9 +1,54 @@
 // Nature Link Scholars v3 — advanced search (name/institution/country/field/subfield/citations/h-index/score/rank, lifetime & 5-year), filters & sorting — data-driven pages from data/*.json (embedded fallback for file://)
 const EMBEDDED_SCHOLARS=[{"id":"NL-2026-0001","slug":"kishwar-ali","name":"Kishwar Ali","institution":"University of Doha for Science and Technology","country":"QA","countryName":"Qatar","field":"Ecology and Vegetation Dynamics","window":"2021-2025","citations":906,"nonSelfCitations":688,"works":56,"hIndex":18,"dIndex":6,"selfCitationRate":24.1,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"demo":false,"certificateId":"NL2026-0001-KA","leadership":{"singleAuthor":0,"firstAuthor":8,"lastAuthor":9,"corresponding":24,"coAuthorOnly":39},"lifetime":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":24.1},"fiveYear":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":33.3}}];
-async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261229-8');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
-const loadScholars=b=>loadJSON(b,'data/scholars.json','scholars',EMBEDDED_SCHOLARS);
-const tierOf=m=>{const p=m&&m.worldRank&&m.worldTotal?m.worldRank/m.worldTotal*100:null;if(p==null)return'';const tiers=[0.1,0.5,1,2,5,10,25,50];const th=tiers.find(x=>p<=x);return th?`Top ${th}%`:'Cohort member'};
+async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261229-9');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
+const TIERS=[0.1,0.5,1,2,5,10,25,50];
+const tierLabel=p=>{if(p==null||!isFinite(p))return'';const th=TIERS.find(x=>p<=x);return th?`Top ${th}%`:'Cohort member'};
+// Ensure every cohort scholar has a rank/percentile/tier in both windows.
+// Lifetime ranks already exist; a few five-year ranks were null in the data
+// (zero 2021-2025 works), so fill any gaps by score, then citations.
+function ensureCohortTiers(data){
+  if(!Array.isArray(data))return data;
+  for(const win of ['lifetime','fiveYear']){
+    const metric=s=>win==='lifetime'?s:(s.fiveYear||(s.fiveYear={}));
+    const sorted=[...data].sort((a,b)=>((metric(b).score??-1)-(metric(a).score??-1))||((metric(b).citations??0)-(metric(a).citations??0)));
+    sorted.forEach((s,i)=>{const m=metric(s);
+      if(!m.worldRank)m.worldRank=i+1;
+      if(!m.worldTotal)m.worldTotal=data.length;
+      if(m.percentileTop==null)m.percentileTop=+(m.worldRank/m.worldTotal*100).toFixed(2);});
+  }
+  // Top-level fields mirror lifetime for rows/cards.
+  data.forEach(s=>{if(!s.worldRank&&s.lifetime)s.worldRank=s.lifetime.worldRank;
+    if(!s.worldTotal)s.worldTotal=data.length;
+    if(s.percentileTop==null&&s.worldRank)s.percentileTop=+(s.worldRank/s.worldTotal*100).toFixed(2);});
+  return data;
+}
+const loadScholars=async b=>ensureCohortTiers(await loadJSON(b,'data/scholars.json','scholars',EMBEDDED_SCHOLARS));
+const tierOf=m=>{const p=m&&m.worldRank&&m.worldTotal?m.worldRank/m.worldTotal*100:(m&&m.percentileTop!=null?Number(m.percentileTop):null);return tierLabel(p)};
 const tierBadge=m=>{const th=tierOf(m);return th?` <span class="badge-tier" title="Recognition tier within the 2026 Nature Link cohort (rank ÷ cohort size)">${th}</span>`:''};
+// Estimated percentile for a live OpenAlex scholar who is NOT in the cohort:
+// insert their citations and h-index into the cohort distribution (share of
+// cohort above them, mid-rank for ties, +0.5 smoothing so nobody is 0%/100%)
+// and average the two insertion percentiles. This is an estimate against an
+// elite 201-scholar biodiversity cohort — not an official rank, and not
+// field-adjusted — so it is always labelled "Est." in the UI.
+function estimatedPercentile(citations,hIndex,cohort){
+  if(!Array.isArray(cohort)||!cohort.length)return null;
+  const parts=[];
+  for(const [value,key] of [[citations,'citations'],[hIndex,'hIndex']]){
+    if(value==null||!isFinite(value))continue;
+    const vals=cohort.map(s=>s[key]).filter(v=>v!=null&&isFinite(v));
+    if(!vals.length)continue;
+    const greater=vals.filter(v=>v>value).length, equal=vals.filter(v=>v===value).length;
+    parts.push((greater+0.5*equal+0.5)/(vals.length+1)*100);
+  }
+  if(!parts.length)return null;
+  const pct=parts.reduce((a,b)=>a+b,0)/parts.length;
+  const total=cohort.length+1; // cohort + this scholar
+  return {pct,rank:Math.min(total,Math.max(1,Math.round(pct/100*total))),total,tier:tierLabel(pct)};
+}
+const fmtPct=p=>p<1?p.toFixed(2):p<10?p.toFixed(1):String(Math.round(p));
+const estBadge=est=>est?` <span class="badge-tier badge-est" title="Estimated percentile: citations and h-index inserted into the 201-scholar 2026 cohort distribution (average of the two). Not an official cohort rank and not field-adjusted.">Est. Top ${fmtPct(est.pct)}%</span>`:'';
+const estRankCell=est=>est?`<b>Est. #~${num(est.rank)}</b> / ${num(est.total)}<br><small>Top ${fmtPct(est.pct)}% est. · not in 2026 cohort</small>`:'<small>not in 2026 cohort</small>';
 const pctOf=m=>(m&&m.worldRank&&m.worldTotal)?(m.worldRank/m.worldTotal*100).toFixed(2):(m&&m.percentileTop!=null?Number(m.percentileTop).toFixed(2):'–');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>v==null?'–':Number(v).toLocaleString();
@@ -71,14 +116,15 @@ function applyFilters(data,opts={}){
 // Live search across ALL scientists via OpenAlex public API (CC0, no key in frontend).
 // Anonymous rate limits apply per visitor IP; failures are reported honestly.
 const OA='https://api.openalex.org';
-function oaRow(a,base){
+function oaRow(a,base,cohort){
   const inst=(a.last_known_institutions&&a.last_known_institutions[0])||{};
   const topic=(a.topics&&a.topics[0])||{};
   const oid=(a.id||'').split('/').pop();
   const h=a.summary_stats?a.summary_stats.h_index:null;
-  return `<tr><td><a href="${base}scholar/profile.html?openalex=${oid}"><b>${esc(a.display_name)}</b></a><br><small>${esc(inst.display_name||'Institution not listed')}</small> <span class="badge-demo">OpenAlex live</span></td><td>${esc(topic.field?topic.field.display_name:(topic.display_name||'–'))}<br><small>${esc(topic.display_name||'')}</small></td><td>${esc(inst.country_code||'–')}</td><td><small>not in 2026 cohort</small></td><td>${num(a.cited_by_count)}<br><small>${num(a.works_count)} works</small></td><td>${h??'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`;
+  const est=estimatedPercentile(a.cited_by_count,h,cohort);
+  return `<tr><td><a href="${base}scholar/profile.html?openalex=${oid}"><b>${esc(a.display_name)}</b></a><br><small>${esc(inst.display_name||'Institution not listed')}</small> <span class="badge-demo">OpenAlex live</span>${estBadge(est)}</td><td>${esc(topic.field?topic.field.display_name:(topic.display_name||'–'))}<br><small>${esc(topic.display_name||'')}</small></td><td>${esc(inst.country_code||'–')}</td><td>${estRankCell(est)}</td><td>${num(a.cited_by_count)}<br><small>${num(a.works_count)} works</small></td><td>${h??'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`;
 }
-async function searchOpenAlex(q,base,tb,countEl){
+async function searchOpenAlex(q,base,tb,countEl,cohort){
   tb.innerHTML='<tr><td colspan="7">Searching all scientists on OpenAlex…</td></tr>';
   try{
     const url=`${OA}/authors?search=${encodeURIComponent(q)}&per-page=25&select=id,display_name,works_count,cited_by_count,summary_stats,last_known_institutions,topics,orcid`;
@@ -86,8 +132,8 @@ async function searchOpenAlex(q,base,tb,countEl){
     if(r.status===429)throw new Error('OpenAlex free daily limit reached for this network — please try again later, or search the 201-scholar cohort above.');
     if(!r.ok)throw new Error('OpenAlex search failed ('+r.status+'). Please try again.');
     const j=await r.json(), res=j.results||[];
-    tb.innerHTML=res.map(a=>oaRow(a,base)).join('')||'<tr><td colspan="7">No scientists found on OpenAlex for “'+esc(q)+'”. Try a different spelling.</td></tr>';
-    if(countEl)countEl.textContent=`OpenAlex live search (all scientists, CC0) — showing ${res.length} of ${num(j.meta?j.meta.count:res.length)} matches for “${q}”. Metrics are OpenAlex lifetime totals; these scholars are not ranked in the 2026 cohort.`;
+    tb.innerHTML=res.map(a=>oaRow(a,base,cohort)).join('')||'<tr><td colspan="7">No scientists found on OpenAlex for “'+esc(q)+'”. Try a different spelling.</td></tr>';
+    if(countEl)countEl.textContent=`OpenAlex live search (all scientists, CC0) — showing ${res.length} of ${num(j.meta?j.meta.count:res.length)} matches for “${q}”. Metrics are OpenAlex lifetime totals. “Est. Top %” inserts each scholar's citations and h-index into the 201-scholar 2026 cohort distribution — an estimate, not an official cohort rank.`;
     return res.length;
   }catch(e){
     tb.innerHTML=`<tr><td colspan="7">${esc(e.message||'OpenAlex search unavailable.')}</td></tr>`;
@@ -95,7 +141,7 @@ async function searchOpenAlex(q,base,tb,countEl){
     return -1;
   }
 }
-function liveSearchControls(base,tb){
+function liveSearchControls(base,tb,cohort){
   if(document.getElementById('liveOA'))return;
   const anchor=document.getElementById('recordCount'); if(!anchor)return;
   const d=document.createElement('div');d.className='controls';d.id='liveOA';
@@ -106,7 +152,7 @@ function liveSearchControls(base,tb){
     const q=(document.getElementById('q')?.value||'').trim();
     if(q.length<2){tb.innerHTML='<tr><td colspan="7">Type a scientist name above, then search all scientists.</td></tr>';return}
     document.getElementById('allScientists').checked=true;
-    searchOpenAlex(q,base,tb,document.getElementById('recordCount'));
+    searchOpenAlex(q,base,tb,document.getElementById('recordCount'),cohort);
   });
 }
 
@@ -137,14 +183,14 @@ async function initTable(base,opts={}){const data=await loadScholars(base),q=doc
 [...new Set(data.map(s=>s.countryName).filter(Boolean))].sort().forEach(v=>c.innerHTML+=`<option>${esc(v)}</option>`);preselectField(f,data);
 const qParam=new URLSearchParams(location.search).get('q');if(qParam&&q)q.value=qParam;
 advancedControls(document.querySelector('.controls'),data);
-liveSearchControls(base,tb);
+liveSearchControls(base,tb,data);
 let liveTimer=null;
 const render=()=>{const {out,pool,win}=applyFilters(data,opts);
 const qv=(q?.value||'').trim();
 if(document.getElementById('allScientists')?.checked&&qv.length>=2){
-  clearTimeout(liveTimer);liveTimer=setTimeout(()=>searchOpenAlex(qv,base,tb,document.getElementById('recordCount')),450);return}
+  clearTimeout(liveTimer);liveTimer=setTimeout(()=>searchOpenAlex(qv,base,tb,document.getElementById('recordCount'),data),450);return}
 tb.innerHTML=out.map(s=>scholarRow(s,base,win)).join('')||'<tr><td colspan="7">No scholars in the 2026 cohort match — searching all scientists on OpenAlex…</td></tr>';setCount('recordCount',out.length,pool.length,'scholar');
-if(!out.length&&qv.length>=2){clearTimeout(liveTimer);liveTimer=setTimeout(()=>searchOpenAlex(qv,base,tb,document.getElementById('recordCount')),450)}};
+if(!out.length&&qv.length>=2){clearTimeout(liveTimer);liveTimer=setTimeout(()=>searchOpenAlex(qv,base,tb,document.getElementById('recordCount'),data),450)}};
 document.querySelectorAll('.controls input,.controls select').forEach(el=>el.addEventListener('input',render));
 document.getElementById('allScientists')?.addEventListener('change',render);render()}
 async function initInstitutions(base,opts={}){const data=await loadJSON(base,'data/institutions.json','institutions',[]),q=document.getElementById('q'),c=document.getElementById('country'),tb=document.getElementById('instRows');if(!tb)return;
@@ -196,6 +242,7 @@ const b=badgeSnippets(s);document.getElementById('badgeHtml').textContent=b.html
 async function initLiveProfile(base,oid){
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
   set('name','Loading from OpenAlex…');
+  const cohort=await loadScholars(base).catch(()=>[]);
   try{
     const r=await fetch(`${OA}/authors/${encodeURIComponent(oid)}?select=id,display_name,works_count,cited_by_count,summary_stats,last_known_institutions,topics,orcid,counts_by_year`);
     if(r.status===429)throw new Error('OpenAlex free daily limit reached for this network — please try again later.');
@@ -204,13 +251,19 @@ async function initLiveProfile(base,oid){
     document.title=a.display_name+' | Nature Link Scholars';
     set('name',a.display_name);set('inst',(inst.display_name||'Institution not listed')+' · '+(inst.country_code||''));
     set('field',(topic.field?topic.field.display_name:'')+' · '+(topic.display_name||''));
-    set('ids',`OpenAlex ${oid}${a.orcid?' · ORCID '+a.orcid.replace('https://orcid.org/',''):''} · Live OpenAlex record (CC0) — not ranked in the 2026 cohort`);
+    const h=a.summary_stats?a.summary_stats.h_index:null;
+    const est=estimatedPercentile(a.cited_by_count,h,cohort);
+    const fyCites=(a.counts_by_year||[]).filter(y=>y.year>=2021&&y.year<=2025).reduce((t,y)=>t+(y.cited_by_count||0),0);
+    const est5=estimatedPercentile(fyCites,null,cohort.map(s=>({citations:(s.fiveYear||{}).citations,hIndex:null})));
+    set('ids',`OpenAlex ${oid}${a.orcid?' · ORCID '+a.orcid.replace('https://orcid.org/',''):''} · Live OpenAlex record (CC0) — not in the 2026 cohort; percentile below is estimated against the cohort`);
     set('initials',a.display_name.split(' ').map(w=>w[0]).slice(0,2).join(''));
     const fy=(a.counts_by_year||[]).filter(y=>y.year>=2021&&y.year<=2025);
-    [['citations',num(a.cited_by_count)],['works',a.works_count],['hindex',a.summary_stats?a.summary_stats.h_index:'–'],['rank','–'],['pct','–'],['national','–'],['score','–']].forEach(([id,v])=>set(id,v));
+    [['citations',num(a.cited_by_count)],['works',a.works_count],['hindex',h??'–'],['rank',est?'Est. #~'+num(est.rank):'–'],['pct',est?(est.tier==='Cohort member'?'Est. Top '+fmtPct(est.pct)+'% vs cohort':est.tier+' (est. Top '+fmtPct(est.pct)+'% vs cohort)'):'–'],['national','–'],['score','–']].forEach(([id,v])=>set(id,v));
+    const estCell=e=>e?`<b>Est. #~${num(e.rank)}</b> / ${num(e.total)}`:'–';
+    const estPctCell=e=>e?`${estBadge(e)}<br><small>Top ${fmtPct(e.pct)}% estimated vs 2026 cohort</small>`:'–';
     document.getElementById('recordRows').innerHTML=
-      `<tr><td>Live OpenAlex</td><td>Lifetime</td><td>${esc(topic.display_name||'')}</td><td>–</td><td>–</td><td>–</td><td>–</td><td>${num(a.cited_by_count)}</td><td>${a.summary_stats?a.summary_stats.h_index:'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`+
-      `<tr><td>Live OpenAlex</td><td>2021–2025</td><td>${esc(topic.display_name||'')}</td><td>–</td><td>–</td><td>–</td><td>–</td><td>${num(fy.reduce((t,y)=>t+(y.cited_by_count||0),0))}</td><td>–</td><td><small>${fy.reduce((t,y)=>t+(y.works_count||0),0)} works</small></td></tr>`;
+      `<tr><td>Live OpenAlex (estimated)</td><td>Lifetime</td><td>${esc(topic.display_name||'')}</td><td>${estCell(est)}</td><td>${estPctCell(est)}</td><td>–</td><td>–</td><td>${num(a.cited_by_count)}</td><td>${h??'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`+
+      `<tr><td>Live OpenAlex (estimated)</td><td>2021–2025</td><td>${esc(topic.display_name||'')}</td><td>${estCell(est5)}</td><td>${estPctCell(est5)}</td><td>–</td><td>–</td><td>${num(fyCites)}</td><td>–</td><td><small>${fy.reduce((t,y)=>t+(y.works_count||0),0)} works</small></td></tr>`;
     const cert=document.getElementById('certBtn');if(cert)cert.style.display='none';
     const b=badgeSnippets({slug:'',name:a.display_name});
     document.getElementById('badgeHtml').textContent='Badge available for ranked cohort profiles.';
