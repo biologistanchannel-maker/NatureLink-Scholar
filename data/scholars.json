@@ -55,7 +55,7 @@
       "name": "Philippe Ciais",
       "field": "Ecology",
       "subfield": "Ecology",
-      "institution": "Commissariat \u00e0 l'\u00c9nergie Atomique et aux \u00c9nergies Alternatives",
+      "institution": "Commissariat à l'Énergie Atomique et aux Énergies Alternatives",
       "countryName": "FR",
       "verified": true,
       "citations": 312482,
@@ -144,7 +144,7 @@
       }
     },
     {
-      "name": "Josep Pe\u00f1uelas",
+      "name": "Josep Peñuelas",
       "field": "Ecology",
       "subfield": "Ecology",
       "institution": "Centre for Research on Ecology and Forestry Applications",
@@ -420,7 +420,7 @@
       }
     },
     {
-      "name": "Jian\u2010Kang Zhu",
+      "name": "Jian‐Kang Zhu",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
       "institution": "Southern University of Science and Technology",
@@ -558,7 +558,7 @@
       }
     },
     {
-      "name": "Yong\u2010Guan Zhu",
+      "name": "Yong‐Guan Zhu",
       "field": "Ecology",
       "subfield": "Ecology",
       "institution": "Chinese Academy of Sciences",
@@ -745,7 +745,7 @@
       "name": "Yakov V. Kuzyakov",
       "field": "Ecology",
       "subfield": "Ecology",
-      "institution": "University of G\u00f6ttingen",
+      "institution": "University of Göttingen",
       "countryName": "DE",
       "verified": true,
       "citations": 116197,
@@ -1113,7 +1113,7 @@
       "name": "Wilfried Thuiller",
       "field": "Ecology",
       "subfield": "Ecology",
-      "institution": "Laboratoire d'\u00c9cologie Alpine",
+      "institution": "Laboratoire d'Écologie Alpine",
       "countryName": "FR",
       "verified": true,
       "citations": 127132,
@@ -1159,7 +1159,7 @@
       "name": "Matthias C. Rillig",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
-      "institution": "Freie Universit\u00e4t Berlin",
+      "institution": "Freie Universität Berlin",
       "countryName": "DE",
       "verified": true,
       "citations": 106887,
@@ -1202,7 +1202,7 @@
       }
     },
     {
-      "name": "Jaap S. Sinninghe Damst\u00e9",
+      "name": "Jaap S. Sinninghe Damsté",
       "field": "Ecology",
       "subfield": "Ecology",
       "institution": "Royal Netherlands Institute for Sea Research",
@@ -1435,7 +1435,7 @@
       "name": "Stephen R. Carpenter",
       "field": "Ecology",
       "subfield": "Ecology",
-      "institution": "University of Wisconsin\u2013Madison",
+      "institution": "University of Wisconsin–Madison",
       "countryName": "US",
       "verified": true,
       "citations": 207818,
@@ -1708,10 +1708,10 @@
       }
     },
     {
-      "name": "Javad Sharifi\u2010Rad",
+      "name": "Javad Sharifi‐Rad",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
-      "institution": "Universidad Esp\u00edritu Santo",
+      "institution": "Universidad Espíritu Santo",
       "countryName": "EC",
       "verified": true,
       "citations": 93763,
@@ -1938,7 +1938,7 @@
       }
     },
     {
-      "name": "Dirk Inz\u00e9",
+      "name": "Dirk Inzé",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
       "institution": "Ghent University",
@@ -2122,7 +2122,7 @@
       }
     },
     {
-      "name": "Petr Py\u0161ek",
+      "name": "Petr Pyšek",
       "field": "Ecology",
       "subfield": "Ecology",
       "institution": "Czech Academy of Sciences, Institute of Botany",
@@ -2171,7 +2171,7 @@
       "name": "Patrick Wincker",
       "field": "Ecology",
       "subfield": "Ecology",
-      "institution": "Commissariat \u00e0 l'\u00c9nergie Atomique et aux \u00c9nergies Alternatives",
+      "institution": "Commissariat à l'Énergie Atomique et aux Énergies Alternatives",
       "countryName": "FR",
       "verified": true,
       "citations": 123340,
@@ -2398,7 +2398,7 @@
       }
     },
     {
-      "name": "Kazuko Yamaguchi\u2010Shinozaki",
+      "name": "Kazuko Yamaguchi‐Shinozaki",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
       "institution": "The University of Tokyo",
@@ -2766,7 +2766,7 @@
       }
     },
     {
-      "name": "Nat\u00e1lia Alves Martins",
+      "name": "Natália Alves Martins",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
       "institution": "University of Minho",
@@ -2907,7 +2907,7 @@
       "name": "Sandra Lavorel",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
-      "institution": "Laboratoire d'\u00c9cologie Alpine",
+      "institution": "Laboratoire d'Écologie Alpine",
       "countryName": "FR",
       "verified": true,
       "citations": 118022,
@@ -3321,7 +3321,7 @@
       "name": "David A. Wardle",
       "field": "Ecology",
       "subfield": "Ecology",
-      "institution": "Ume\u00e5 University",
+      "institution": "Umeå University",
       "countryName": "SE",
       "verified": true,
       "citations": 122020,
@@ -3824,10 +3824,10 @@
       }
     },
     {
-      "name": "Sandra M. D\u00edaz",
+      "name": "Sandra M. Díaz",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
-      "institution": "Universidad Nacional de C\u00f3rdoba",
+      "institution": "Universidad Nacional de Córdoba",
       "countryName": "AR",
       "verified": true,
       "citations": 122602,
@@ -4008,7 +4008,7 @@
       }
     },
     {
-      "name": "Ove Hoegh\u2010Guldberg",
+      "name": "Ove Hoegh‐Guldberg",
       "field": "Biodiversity and Conservation",
       "subfield": "Biodiversity and Conservation",
       "institution": "The University of Queensland",
@@ -4376,7 +4376,7 @@
       }
     },
     {
-      "name": "Jos\u00e9 Luis Crossa",
+      "name": "José Luis Crossa",
       "field": "Agriculture and Agroecology",
       "subfield": "Agriculture and Agroecology",
       "institution": "Colegio de Postgraduados",
@@ -4747,7 +4747,7 @@
       "name": "Pierre Legendre",
       "field": "Ecology",
       "subfield": "Ecology",
-      "institution": "Universit\u00e9 de Montr\u00e9al",
+      "institution": "Université de Montréal",
       "countryName": "CA",
       "verified": true,
       "citations": 124468,
@@ -4790,7 +4790,7 @@
       }
     },
     {
-      "name": "\u00c9ric F. Lambin",
+      "name": "Éric F. Lambin",
       "field": "Ecology",
       "subfield": "Ecology",
       "institution": "UCLouvain",
@@ -5204,7 +5204,7 @@
       }
     },
     {
-      "name": "J\u00f8rgen Eivind Olesen",
+      "name": "Jørgen Eivind Olesen",
       "field": "Agriculture and Agroecology",
       "subfield": "Agriculture and Agroecology",
       "institution": "Aarhus University",
@@ -5621,7 +5621,7 @@
       "name": "Matthew Paul Reynolds",
       "field": "Agriculture and Agroecology",
       "subfield": "Agriculture and Agroecology",
-      "institution": "Centro Internacional de Mejoramiento de Ma\u00edz Y Trigo",
+      "institution": "Centro Internacional de Mejoramiento de Maíz Y Trigo",
       "countryName": "MX",
       "verified": true,
       "citations": 49047,
@@ -5848,10 +5848,10 @@
       }
     },
     {
-      "name": "Bj\u00f6rn Usadel",
+      "name": "Björn Usadel",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
-      "institution": "Forschungszentrum J\u00fclich",
+      "institution": "Forschungszentrum Jülich",
       "countryName": "DE",
       "verified": true,
       "citations": 95487,
@@ -6170,7 +6170,7 @@
       }
     },
     {
-      "name": "Peter Havl\u00edk",
+      "name": "Peter Havlík",
       "field": "Agriculture and Agroecology",
       "subfield": "Agriculture and Agroecology",
       "institution": "International Institute for Applied Systems Analysis",
@@ -7001,7 +7001,7 @@
       "name": "Dario Papale",
       "field": "Biodiversity and Conservation",
       "subfield": "Biodiversity and Conservation",
-      "institution": "Universit\u00e0 degli Studi della Tuscia",
+      "institution": "Università degli Studi della Tuscia",
       "countryName": "IT",
       "verified": true,
       "citations": 53650,
@@ -7047,7 +7047,7 @@
       "name": "Kenneth G. Cassman",
       "field": "Agriculture and Agroecology",
       "subfield": "Agriculture and Agroecology",
-      "institution": "University of Nebraska\u2013Lincoln",
+      "institution": "University of Nebraska–Lincoln",
       "countryName": "US",
       "verified": true,
       "citations": 60676,
@@ -7642,10 +7642,10 @@
       }
     },
     {
-      "name": "Jos\u00e9 Mar\u00eda Paruelo",
+      "name": "José María Paruelo",
       "field": "Agriculture and Agroecology",
       "subfield": "Agriculture and Agroecology",
-      "institution": "Instituto Nacional de Investigaci\u00f3n Agropecuaria",
+      "institution": "Instituto Nacional de Investigación Agropecuaria",
       "countryName": "UY",
       "verified": true,
       "citations": 54305,
@@ -8010,7 +8010,7 @@
       }
     },
     {
-      "name": "Yoshiki V\u00e1zquez\u2010Baeza",
+      "name": "Yoshiki Vázquez‐Baeza",
       "field": "Ecology",
       "subfield": "Ecology",
       "institution": "University of California San Diego",
@@ -8473,7 +8473,7 @@
       "name": "Folke Skoog",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
-      "institution": "University of Wisconsin\u2013Madison",
+      "institution": "University of Wisconsin–Madison",
       "countryName": "US",
       "verified": true,
       "citations": 97029,
@@ -8700,7 +8700,7 @@
       }
     },
     {
-      "name": "J\u00f6rg Drenkow",
+      "name": "Jörg Drenkow",
       "field": "Botany and Plant Sciences",
       "subfield": "Botany and Plant Sciences",
       "institution": "Cold Spring Harbor Laboratory",
@@ -9245,7 +9245,7 @@
         "worldTotal": 201,
         "percentileTop": 96.02
       },
-      "honour": "World Top 2% Scholar \u2014 Environmental Science and Ecology (owner-supplied honour; metrics verified via OpenAlex/ORCID)",
+      "honour": "World Top 2% Scholar — Environmental Science and Ecology (owner-supplied honour; metrics verified via OpenAlex/ORCID)",
       "cohortRank": 201,
       "source": "OpenAlex (CC0), verified by ORCID",
       "subfield": "Nature and Landscape Conservation",
@@ -9337,7 +9337,16 @@
         "https://doi.org/10.1016/j.ecolind.2022.109291"
       ],
       "fiveYearScore": 43.3,
-      "cohortTotal": 201
+      "cohortTotal": 201,
+      "leadership": {
+        "singleAuthor": 1,
+        "firstAuthor": 11,
+        "lastAuthor": 12,
+        "corresponding": 28,
+        "coAuthorOnly": 41
+      },
+      "leadershipWorks": 65,
+      "leadershipSource": "OpenAlex works authorships (CC0), fetched 2026-12-30"
     }
   ]
 }
