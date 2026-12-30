@@ -1,6 +1,6 @@
 // Nature Link Scholars v3 — advanced search (name/institution/country/field/subfield/citations/h-index/score/rank, lifetime & 5-year), filters & sorting — data-driven pages from data/*.json (embedded fallback for file://)
 const EMBEDDED_SCHOLARS=[{"id":"NL-2026-0001","slug":"kishwar-ali","name":"Kishwar Ali","institution":"University of Doha for Science and Technology","country":"QA","countryName":"Qatar","field":"Ecology and Vegetation Dynamics","window":"2021-2025","citations":906,"nonSelfCitations":688,"works":56,"hIndex":18,"dIndex":6,"selfCitationRate":24.1,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"demo":false,"certificateId":"NL2026-0001-KA","leadership":{"singleAuthor":0,"firstAuthor":8,"lastAuthor":9,"corresponding":24,"coAuthorOnly":39},"lifetime":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":24.1},"fiveYear":{"citations":906,"works":56,"hIndex":18,"worldRank":876,"worldTotal":11632,"percentileTop":7.53,"nationalRank":2,"score":87.7,"dIndex":6,"selfCitationRate":33.3}}];
-async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261229-10');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
+async function loadJSON(base,path,key,fallback){try{const r=await fetch(base+path+'?v=20261230-11');if(!r.ok)throw 0;return (await r.json())[key]}catch(e){return fallback}}
 const TIERS=[0.1,0.5,1,2,5,10,25,50];
 const tierLabel=p=>{if(p==null||!isFinite(p))return'';const th=TIERS.find(x=>p<=x+1e-9);return th?`Top ${th}%`:'Cohort member'};
 // Ensure every cohort scholar has a rank/percentile/tier in both windows.
@@ -221,7 +221,7 @@ document.querySelectorAll('.controls input,.controls select').forEach(el=>el.add
 async function initFields(base){const fields=await loadJSON(base,'data/fields.json','fields',[]),el=document.getElementById('fieldCards');
 el.innerHTML=fields.map(f=>`<div class="card field-card"><div class="field-icon" aria-hidden="true">🌿</div><h3 class="field-name"><a href="${base}rankings.html?field=${encodeURIComponent(f.name)}">${esc(f.name)}</a></h3><p class="field-topics">${f.topics.map(esc).join('<br>')}</p><p><a class="btn" href="${base}rankings.html?field=${encodeURIComponent(f.name)}">View rankings</a></p></div>`).join('')}
 function badgeSnippets(s){const url=`https://scholars.hindukushbiodiversity.com/scholar/profile.html?slug=${s.slug}`;
-const img='https://scholars.hindukushbiodiversity.com/assets/badge.svg';
+const img='https://scholars.hindukushbiodiversity.com/assets/badge.svg?v=20261230-11';
 return{html:`<a href="${url}"><img src="${img}" alt="${s.name} — Nature Link Scholars profile" width="300"></a>`,
 md:`[![${s.name} — Nature Link Scholars](${img})](${url})`}}
 async function initBadge(base){const data=await loadScholars(base),sel=document.getElementById('badgeSlug');
@@ -250,7 +250,11 @@ set('initials',s.name.split(' ').map(w=>w[0]).slice(0,2).join(''));
 [['citations',num(s.citations)],['nonself',s.nonSelfCitations!=null?num(s.nonSelfCitations):'–'],['works',s.works],['hindex',s.hIndex??'–'],['dindex',s.dIndex??'–'],['rank',s.cohortRank?'#'+num(s.cohortRank):(s.worldRank?'#'+num(s.worldRank):'–')],['pct',s.percentileTop!=null?tierOf(s)+' (Top '+pctOf(s)+'% of cohort)':'–'],['national',s.nationalRank?'#'+s.nationalRank+' ('+(s.countryName||s.country||'')+')':'–'],['score',s.score],['selfcite',s.selfCitationRate!=null?s.selfCitationRate+'%':'–']].forEach(([id,v])=>set(id,v));
 const rec=(label,win,m)=>`<tr><td>${label}</td><td>${win}</td><td>${esc(s.field)}${s.subfield?' · '+esc(s.subfield):''}</td><td><b>${m.worldRank?'#'+num(m.worldRank):'–'}</b>${m.worldTotal?' / '+num(m.worldTotal):''}</td><td>${m.percentileTop!=null?tierOf(m)+'<br><small>Top '+pctOf(m)+'% of cohort</small>':'–'}</td><td>${s.nationalRank?'#'+s.nationalRank+' ('+esc(s.countryName||s.country||'')+')':'–'}</td><td><b>${m.score??'–'}</b></td><td>${num(m.citations)}</td><td>${m.hIndex??s.hIndex??'–'}</td><td>${s.certificateId?`<a href="${base}verify.html?id=${s.certificateId}">Verify</a>`:'<small>OpenAlex record</small>'}</td></tr>`;
 document.getElementById('recordRows').innerHTML=rec('Five-year','2021–2025',s.fiveYear||s)+rec('Lifetime','All years (OpenAlex)',s.lifetime||s);
-const L=s.leadership||{};document.getElementById('leadership').innerHTML=[['Single author',L.singleAuthor],['First author',L.firstAuthor],['Last author',L.lastAuthor],['Corresponding',L.corresponding],['Co-author only',L.coAuthorOnly]].map(([k,v])=>`<div class="card"><b>${v??'–'}</b><span>${k}</span></div>`).join('');
+const L=s.leadership||{},leadEl=document.getElementById('leadership'),leadHead=document.getElementById('leadershipHeading');
+const leadRows=[['Single author',L.singleAuthor],['First author',L.firstAuthor],['Last author',L.lastAuthor],['Corresponding',L.corresponding],['Co-author only',L.coAuthorOnly]].filter(([,v])=>v!=null);
+if(leadRows.length){leadEl.innerHTML=leadRows.map(([k,v])=>`<div class="card"><b>${v}</b><span>${k}</span></div>`).join('')+(s.leadershipSource?`<p class="muted">${esc(s.leadershipSource)}${s.leadershipWorks?' · '+s.leadershipWorks+' works':''}</p>`:'')}
+else{leadEl.style.display='none';if(leadHead)leadHead.style.display='none'}
+['nonself','dindex','selfcite'].forEach(id=>{const e=document.getElementById(id);if(e&&(e.textContent==='–'||e.textContent==='-')){const c=e.closest('.card');if(c)c.style.display='none'}});
 const cert=document.getElementById('certBtn');if(cert){if(s.certificateId)cert.href=base+'certificates/'+s.slug+'-certificate.pdf';else cert.style.display='none'}
 const b=badgeSnippets(s);document.getElementById('badgeHtml').textContent=b.html;document.getElementById('badgeMd').textContent=b.md}
 
@@ -280,6 +284,8 @@ async function initLiveProfile(base,oid){
       `<tr><td>Live OpenAlex (estimated)</td><td>Lifetime</td><td>${esc(topic.display_name||'')}</td><td>${estCell(est)}</td><td>${estPctCell(est)}</td><td>–</td><td>–</td><td>${num(a.cited_by_count)}</td><td>${h??'–'}</td><td><a href="https://openalex.org/${oid}" target="_blank" rel="noopener">OpenAlex ↗</a></td></tr>`+
       `<tr><td>Live OpenAlex (estimated)</td><td>2021–2025</td><td>${esc(topic.display_name||'')}</td><td>${estCell(est5)}</td><td>${estPctCell(est5)}</td><td>–</td><td>–</td><td>${num(fyCites)}</td><td>–</td><td><small>${fy.reduce((t,y)=>t+(y.works_count||0),0)} works</small></td></tr>`;
     const cert=document.getElementById('certBtn');if(cert)cert.style.display='none';
+    const leadEl=document.getElementById('leadership'),leadHead=document.getElementById('leadershipHeading');if(leadEl)leadEl.style.display='none';if(leadHead)leadHead.style.display='none';
+    ['nonself','dindex','selfcite','national','score'].forEach(id=>{const e=document.getElementById(id);if(e){const c=e.closest('.card');if(c)c.style.display='none'}});
     const b=badgeSnippets({slug:'',name:a.display_name});
     document.getElementById('badgeHtml').textContent='Badge available for ranked cohort profiles.';
     document.getElementById('badgeMd').textContent='';
